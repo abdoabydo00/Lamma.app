@@ -326,10 +326,16 @@
 
   <!-- 1. المجموعات -->
   <section id="tab-groups" class="tab-content active">
-    <div class="card">
+    <div class="card" id="no-group-card" style="display:none;">
+      <h3>لا توجد مجموعة مرتبطة بحسابك حالياً</h3>
+      <p>يمكنك إنشاء مجموعة جديدة وبدء دورتها، أو الانضمام إلى مجموعة قائمة عبر رابط أو رمز الدعوة أدناه.</p>
+      <button type="button" class="btn-plus" onclick="createNewGroup()">إنشاء مجموعة جديدة</button>
+    </div>
+
+    <div class="card" id="group-details-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0;">مجموعة العائلة (نموذج)</h3>
-        <span id="cycle-badge" class="badge badge-active">الدورة نشطة</span>
+        <h3 id="group-title" style="margin:0;">مجموعتي</h3>
+        <span id="cycle-badge" class="badge badge-done">غير نشطة</span>
       </div>
       <p id="group-summary"></p>
 
@@ -341,7 +347,7 @@
       <p id="copy-feedback" class="muted" style="color:var(--success); display:none;">✅ تم نسخ رابط الدعوة!</p>
 
       <label>اسم/معلومات المستلم لهذه الدورة</label>
-      <input type="text" id="group-recipient" placeholder="مثال: أحمد - محفظة/حساب 1234" />
+      <input type="text" id="group-recipient" placeholder="مثال: اسم المستلم - محفظة/حساب" />
 
       <label>المبلغ لكل عضو ($)</label>
       <input type="number" id="group-amount" min="1" />
@@ -376,9 +382,9 @@
 
     <!-- طلب الدخول لمجموعة جديدة -->
     <div class="card">
-      <h3>طلب الدخول إلى مجموعة جديدة</h3>
+      <h3>إضافة عضو / طلب الدخول إلى المجموعة</h3>
       <div id="freeze-notice" class="error-box" style="display:none; margin-bottom:8px;">
-        ❄️ صلاحية الدخول لمجموعات جديدة مجمدة لأن تقييم الالتزام أقل من 50%. ارفع تقييمك بالالتزام في الدفع لتفعيلها مجدداً.
+        ❄️ صلاحية الدخول لمجموعات جديدة مجمدة لأن تقييم الالتزام أقل من 50%. يرتفع التقييم آلياً بالالتزام في الدفع.
       </div>
       <div class="btn-row">
         <input type="text" id="join-member-name" placeholder="اسم العضو المطلوب إضافته" />
@@ -440,11 +446,7 @@
     <div class="card">
       <h3>تقييم الالتزام والاحترام</h3>
       <div class="balance-box" id="trust-score-display">85%</div>
-      <p>يتغير التقييم آلياً حسب التزامك بمواعيد الدفع. إذا انخفض عن 50% تتجمد صلاحية الدخول لمجموعات جديدة.</p>
-      <div class="btn-row">
-        <button class="btn-plus" onclick="changeTrust(5, 'دفع في الموعد')">محاكاة دفع مبكر (+5%)</button>
-        <button class="btn-minus" onclick="changeTrust(-15, 'تأخر عن الدفع')">محاكاة تأخير (-15%)</button>
-      </div>
+      <p>يُحسب التقييم آلياً من النظام وفق الالتزام بمواعيد الدفع ولا يمكن تعديله يدوياً. إذا انخفض عن 50% تتجمد صلاحية الدخول لمجموعات جديدة.</p>
     </div>
     <div class="card">
       <h3>سجل تغيرات التقييم</h3>
@@ -520,35 +522,22 @@
   const SUPABASE_KEY = 'sb_publishable_pKco0OD3Ln1CPyVCiZmMbg_L58I38B6';
   window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  const defaultState = {
-    isLoggedIn: false,
-    user: null,
-    geminiApiKey: '',
-    darkMode: false,
-    trustScore: 85,
-    trustLog: [{ reason: 'تقييم مبدئي عند إنشاء الحساب', delta: 0, date: new Date().toLocaleString('ar') }],
-    usedRefs: [],
-    group: {
-      code: 'FAM-' + Math.random().toString(36).substring(2, 7).toUpperCase(),
-      recipient: 'أحمد - حساب/محفظة المجموعة',
-      amount: 10,
-      duration: 'أسبوعية',
-      active: true,
-      members: [
-        { id: 1, name: 'أحمد', joinedAt: Date.now() - 86400000 * 3, status: 'paid', paidAt: '2026/12/20 14:30', receipt: null, aiNote: 'مؤكد' },
-        { id: 2, name: 'سارة', joinedAt: Date.now() - 86400000 * 2, status: 'pending_review', paidAt: null, receipt: null, aiNote: 'بانتظار مراجعة الوصل' },
-        { id: 3, name: 'يوسف', joinedAt: Date.now() - 86400000 * 1, status: 'unpaid', paidAt: null, receipt: null, aiNote: 'لم يُرفع وصل' }
-      ]
-    },
-    transactions: []
-  };
-
-  let state;
-  try {
-    state = JSON.parse(localStorage.getItem('jam3iya_proto_v4')) || defaultState;
-  } catch (e) {
-    state = defaultState;
+  function createEmptyState(user = null) {
+    return {
+      isLoggedIn: Boolean(user),
+      user,
+      geminiApiKey: '',
+      darkMode: false,
+      trustScore: 85,
+      trustLog: [{ reason: 'تقييم مبدئي عند إنشاء الحساب', delta: 0, date: new Date().toLocaleString('ar') }],
+      usedRefs: [],
+      group: null,
+      transactions: []
+    };
   }
+
+  let activeUserId = null;
+  let state = createEmptyState(null);
 
   let pendingInviteCode = (new URLSearchParams(window.location.search).get('join') || '').trim().toUpperCase();
   let pendingRegistration = null;
@@ -556,9 +545,31 @@
   let currentReceiptFile = null;
   let currentReceiptDataUrl = null;
 
-  function saveState() {
+  function getStorageKeyForUser(userId) {
+    return userId ? `lamma_state_v1_${userId}` : 'lamma_state_v1_guest';
+  }
+
+  function loadStateForUser(user) {
+    if (!user || !user.id) {
+      activeUserId = null;
+      state = createEmptyState(null);
+      return;
+    }
+    activeUserId = user.id;
+    const key = getStorageKeyForUser(user.id);
     try {
-      localStorage.setItem('jam3iya_proto_v4', JSON.stringify(state));
+      const saved = JSON.parse(localStorage.getItem(key));
+      state = saved ? { ...createEmptyState(user), ...saved, user } : createEmptyState(user);
+    } catch (_) {
+      state = createEmptyState(user);
+    }
+    state.isLoggedIn = true;
+  }
+
+  function saveState() {
+    if (!activeUserId) return;
+    try {
+      localStorage.setItem(getStorageKeyForUser(activeUserId), JSON.stringify(state));
     } catch (e) {
       alert('تعذر الحفظ المحلي: مساحة المتصفح ممتلئة بسبب حجم الصور. سيتم لاحقاً رفع الصور إلى Supabase Storage بدل المتصفح.');
     }
@@ -575,6 +586,30 @@
     }
   }
 
+  function createNewGroup() {
+    const ownerName = (state.user && state.user.username) || 'المسؤول';
+    state.group = {
+      code: 'GRP-' + Math.random().toString(36).substring(2, 7).toUpperCase(),
+      recipient: '',
+      amount: 10,
+      duration: 'شهرية',
+      active: false,
+      members: [
+        {
+          id: Date.now(),
+          name: ownerName,
+          joinedAt: Date.now(),
+          status: 'unpaid',
+          paidAt: null,
+          receipt: null,
+          aiNote: 'منشئ المجموعة'
+        }
+      ]
+    };
+    saveState();
+    renderAll();
+  }
+
   function joinByInviteInput() {
     if (state.trustScore < 50) {
       alert('صلاحية الدخول لمجموعات جديدة مجمدة لأن تقييم الالتزام أقل من 50%.');
@@ -588,6 +623,18 @@
       fb.style.color = 'var(--danger)';
       fb.style.display = 'block';
       return;
+    }
+    if (!state.group) {
+      state.group = {
+        code,
+        recipient: '',
+        amount: 10,
+        duration: 'شهرية',
+        active: true,
+        members: []
+      };
+    } else {
+      state.group.code = code;
     }
     pendingInviteCode = code;
     fb.textContent = `تم قراءة رمز الدعوة: ${code}`;
@@ -622,19 +669,20 @@
 
   function syncUserFromSession(session) {
     if (!session || !session.user) {
-      state.isLoggedIn = false;
+      activeUserId = null;
+      state = createEmptyState(null);
       return;
     }
     const u = session.user;
     const meta = u.user_metadata || {};
-    state.user = {
+    const userObj = {
       id: u.id,
-      contact: u.email || (state.user && state.user.contact) || '',
-      username: meta.username || (state.user && state.user.username) || (u.email ? u.email.split('@')[0] : 'مستخدم'),
-      age: meta.age || (state.user && state.user.age) || '',
-      gender: meta.gender || (state.user && state.user.gender) || ''
+      contact: u.email || '',
+      username: meta.username || (u.email ? u.email.split('@')[0] : 'مستخدم'),
+      age: meta.age || '',
+      gender: meta.gender || ''
     };
-    state.isLoggedIn = true;
+    loadStateForUser(userObj);
     saveState();
   }
 
@@ -818,8 +866,8 @@
     try {
       await window.supabaseClient.auth.signOut();
     } catch (_) {}
-    state.isLoggedIn = false;
-    saveState();
+    activeUserId = null;
+    state = createEmptyState(null);
     renderAll();
   }
 
@@ -831,12 +879,14 @@
   }
 
   function getInviteUrl() {
+    if (!state.group || !state.group.code) return '';
     const base = window.location.href.split('?')[0];
     return `${base}?join=${state.group.code}`;
   }
 
   function copyInviteLink() {
     const input = document.getElementById('invite-link-input');
+    if (!input.value) return;
     input.select();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(input.value).catch(() => document.execCommand('copy'));
@@ -873,6 +923,16 @@
 
   function confirmJoinMember() {
     if (!pendingMemberName) return;
+    if (!state.group) {
+      state.group = {
+        code: pendingInviteCode || ('GRP-' + Math.random().toString(36).substring(2, 7).toUpperCase()),
+        recipient: '',
+        amount: 10,
+        duration: 'شهرية',
+        active: true,
+        members: []
+      };
+    }
     state.group.members.push({
       id: Date.now(),
       name: pendingMemberName,
@@ -924,8 +984,8 @@
   "reason": "سبب مختصر بالعربية"
 }
 البيانات المتوقعة:
-- المبلغ المطلوب: ${state.group.amount}$
-- المستلم المتوقع: ${state.group.recipient}
+- المبلغ المطلوب: ${state.group ? state.group.amount : 0}$
+- المستلم المتوقع: ${state.group ? state.group.recipient : ''}
 - رقم المرجع المدخل: ${refCode || 'غير مذكور'}
 - تاريخ اليوم: ${new Date().toLocaleDateString('ar')}
 `;
@@ -955,9 +1015,14 @@
   }
 
   async function submitPaymentReceipt() {
+    const statusBox = document.getElementById('receipt-status-box');
+    if (!state.group || !state.group.members.length) {
+      statusBox.innerHTML = '<div class="error-box">❌ أنشئ مجموعة أو أضف عضواً أولاً.</div>';
+      return;
+    }
+
     const memberId = parseInt(document.getElementById('receipt-member-select').value, 10);
     const refCode = document.getElementById('receipt-ref').value.trim();
-    const statusBox = document.getElementById('receipt-status-box');
     const btn = document.getElementById('verify-receipt-btn');
 
     if (!currentReceiptDataUrl || !currentReceiptFile) {
@@ -1055,6 +1120,7 @@
   }
 
   function approveMemberPayment(memberId) {
+    if (!state.group) return;
     const member = state.group.members.find(m => m.id === memberId);
     if (!member || member.status !== 'pending_review') return;
     member.status = 'paid';
@@ -1065,6 +1131,7 @@
   }
 
   function rejectMemberPayment(memberId) {
+    if (!state.group) return;
     const member = state.group.members.find(m => m.id === memberId);
     if (!member) return;
     member.status = 'unpaid';
@@ -1119,70 +1186,86 @@
     document.getElementById('invite-code-input').disabled = isFrozen;
     document.getElementById('join-by-link-btn').disabled = isFrozen;
 
-    const g = state.group;
-    const paidCount = g.members.filter(m => m.status === 'paid').length;
-    const totalCount = g.members.length;
-    const allPaid = totalCount > 0 && paidCount === totalCount;
-
-    document.getElementById('invite-link-input').value = getInviteUrl();
-    document.getElementById('group-recipient').value = g.recipient || '';
-    document.getElementById('group-amount').value = g.amount;
-    document.getElementById('group-duration').value = g.duration;
-    document.getElementById('group-recipient').disabled = g.active;
-    document.getElementById('group-amount').disabled = g.active;
-    document.getElementById('group-duration').disabled = g.active;
-    document.getElementById('save-group-btn').disabled = g.active;
-    document.getElementById('lock-notice').style.display = g.active ? 'block' : 'none';
-
-    const badge = document.getElementById('cycle-badge');
-    badge.textContent = g.active ? 'الدورة نشطة (مقفلة)' : 'مغلقة (مفتوحة للتعديل)';
-    badge.className = 'badge ' + (g.active ? 'badge-active' : 'badge-done');
-
-    const closeBtn = document.getElementById('close-cycle-btn');
-    if (g.active) {
-      closeBtn.textContent = 'إغلاق الدورة المكتملة';
-      closeBtn.disabled = !allPaid;
-    } else {
-      closeBtn.textContent = 'بدء دورة جديدة';
-      closeBtn.disabled = false;
-    }
-
-    document.getElementById('cycle-progress-text').textContent =
-      `تأكيد الدفع: ${paidCount} من ${totalCount} أعضاء` + (allPaid ? ' — يمكنك الآن إغلاق الدورة.' : ' — لا يمكن إغلاق الدورة قبل تأكيد دفع الجميع.');
-
-    document.getElementById('group-summary').textContent =
-      `المبلغ: ${g.amount}$ | المدة: ${g.duration} | المستلم: ${g.recipient || 'غير محدد'}`;
-
+    const noGroupCard = document.getElementById('no-group-card');
+    const groupDetailsCard = document.getElementById('group-details-card');
     const selectEl = document.getElementById('receipt-member-select');
-    selectEl.innerHTML = g.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-
-    const sorted = [...g.members].sort((a, b) => a.joinedAt - b.joinedAt);
     const listEl = document.getElementById('members-list');
-    listEl.innerHTML = sorted.map((m, idx) => {
-      let badgeClass = 'badge-late';
-      let badgeText = 'متأخر ⏳';
-      if (m.status === 'paid') { badgeClass = 'badge-paid'; badgeText = 'دفع ✅'; }
-      else if (m.status === 'pending_review') { badgeClass = 'badge-review'; badgeText = 'قيد المراجعة 🔎'; }
 
-      return `
-        <div class="list-item">
-          <div style="flex:1;">
-            <strong>#${idx + 1} ${m.name}</strong>
-            <div class="muted">تاريخ الدخول: ${new Date(m.joinedAt).toLocaleDateString('ar')}</div>
-            <div class="muted">${m.status === 'paid' && m.paidAt ? 'تاريخ الدفع: ' + m.paidAt : 'تاريخ الدفع: لم يُؤكد بعد'}</div>
-            <div class="muted">${m.aiNote || ''}</div>
-            ${m.receipt ? `<img src="${m.receipt}" class="receipt-thumb" alt="وصل ${m.name}" onclick="openImageModal(this.src)" />` : ''}
-            ${m.status === 'pending_review' ? `
-              <div class="btn-row" style="margin-top:6px;">
-                <button class="btn-plus" style="margin:0; padding:6px 10px; font-size:0.8rem;" onclick="approveMemberPayment(${m.id})">اعتماد الدفع</button>
-                <button class="btn-minus" style="margin:0; padding:6px 10px; font-size:0.8rem;" onclick="rejectMemberPayment(${m.id})">رفض الوصل</button>
-              </div>
-            ` : ''}
+    if (!state.group) {
+      noGroupCard.style.display = 'block';
+      groupDetailsCard.style.display = 'none';
+      selectEl.innerHTML = '<option value="">لا يوجد أعضاء بعد</option>';
+      listEl.innerHTML = '<p class="muted">لا توجد مجموعة أو أعضاء مسجلون في هذا الحساب.</p>';
+    } else {
+      noGroupCard.style.display = 'none';
+      groupDetailsCard.style.display = 'block';
+
+      const g = state.group;
+      const paidCount = g.members.filter(m => m.status === 'paid').length;
+      const totalCount = g.members.length;
+      const allPaid = totalCount > 0 && paidCount === totalCount;
+
+      document.getElementById('group-title').textContent = `مجموعة (${g.code})`;
+      document.getElementById('invite-link-input').value = getInviteUrl();
+      document.getElementById('group-recipient').value = g.recipient || '';
+      document.getElementById('group-amount').value = g.amount;
+      document.getElementById('group-duration').value = g.duration;
+      document.getElementById('group-recipient').disabled = g.active;
+      document.getElementById('group-amount').disabled = g.active;
+      document.getElementById('group-duration').disabled = g.active;
+      document.getElementById('save-group-btn').disabled = g.active;
+      document.getElementById('lock-notice').style.display = g.active ? 'block' : 'none';
+
+      const badge = document.getElementById('cycle-badge');
+      badge.textContent = g.active ? 'الدورة نشطة (مقفلة)' : 'مغلقة (مفتوحة للتعديل)';
+      badge.className = 'badge ' + (g.active ? 'badge-active' : 'badge-done');
+
+      const closeBtn = document.getElementById('close-cycle-btn');
+      if (g.active) {
+        closeBtn.textContent = 'إغلاق الدورة المكتملة';
+        closeBtn.disabled = !allPaid;
+      } else {
+        closeBtn.textContent = 'بدء دورة جديدة';
+        closeBtn.disabled = totalCount === 0;
+      }
+
+      document.getElementById('cycle-progress-text').textContent =
+        `تأكيد الدفع: ${paidCount} من ${totalCount} أعضاء` + (allPaid ? ' — يمكنك الآن إغلاق الدورة.' : ' — لا يمكن إغلاق الدورة قبل تأكيد دفع الجميع.');
+
+      document.getElementById('group-summary').textContent =
+        `المبلغ: ${g.amount}$ | المدة: ${g.duration} | المستلم: ${g.recipient || 'غير محدد'}`;
+
+      selectEl.innerHTML = g.members.length
+        ? g.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('')
+        : '<option value="">لا يوجد أعضاء بعد</option>';
+
+      const sorted = [...g.members].sort((a, b) => a.joinedAt - b.joinedAt);
+      listEl.innerHTML = sorted.length ? sorted.map((m, idx) => {
+        let badgeClass = 'badge-late';
+        let badgeText = 'متأخر ⏳';
+        if (m.status === 'paid') { badgeClass = 'badge-paid'; badgeText = 'دفع ✅'; }
+        else if (m.status === 'pending_review') { badgeClass = 'badge-review'; badgeText = 'قيد المراجعة 🔎'; }
+
+        return `
+          <div class="list-item">
+            <div style="flex:1;">
+              <strong>#${idx + 1} ${m.name}</strong>
+              <div class="muted">تاريخ الدخول: ${new Date(m.joinedAt).toLocaleDateString('ar')}</div>
+              <div class="muted">${m.status === 'paid' && m.paidAt ? 'تاريخ الدفع: ' + m.paidAt : 'تاريخ الدفع: لم يُؤكد بعد'}</div>
+              <div class="muted">${m.aiNote || ''}</div>
+              ${m.receipt ? `<img src="${m.receipt}" class="receipt-thumb" alt="وصل ${m.name}" onclick="openImageModal(this.src)" />` : ''}
+              ${m.status === 'pending_review' ? `
+                <div class="btn-row" style="margin-top:6px;">
+                  <button class="btn-plus" style="margin:0; padding:6px 10px; font-size:0.8rem;" onclick="approveMemberPayment(${m.id})">اعتماد الدفع</button>
+                  <button class="btn-minus" style="margin:0; padding:6px 10px; font-size:0.8rem;" onclick="rejectMemberPayment(${m.id})">رفض الوصل</button>
+                </div>
+              ` : ''}
+            </div>
+            <span class="badge ${badgeClass}">${badgeText}</span>
           </div>
-          <span class="badge ${badgeClass}">${badgeText}</span>
-        </div>
-      `;
-    }).join('');
+        `;
+      }).join('') : '<p class="muted">لا يوجد أعضاء في هذه المجموعة بعد.</p>';
+    }
 
     const net = state.transactions.reduce((acc, t) => t.type === 'plus' ? acc + t.amount : acc - t.amount, 0);
     document.getElementById('net-balance').textContent = net.toFixed(2) + ' $';
@@ -1217,7 +1300,7 @@
   }
 
   function saveGroupSettings() {
-    if (state.group.active) return;
+    if (!state.group || state.group.active) return;
     const amt = parseFloat(document.getElementById('group-amount').value);
     if (amt > 0) state.group.amount = amt;
     state.group.duration = document.getElementById('group-duration').value;
@@ -1227,6 +1310,7 @@
   }
 
   function closeCompletedCycle() {
+    if (!state.group) return;
     if (state.group.active) {
       const allPaid = state.group.members.length > 0 && state.group.members.every(m => m.status === 'paid');
       if (!allPaid) return;
