@@ -266,14 +266,14 @@
       🔗 لديك دعوة للانضمام إلى المجموعة برمز: <strong id="auth-invite-code"></strong>. سجّل دخولك أو أنشئ حسابك للمتابعة.
     </div>
     <div class="auth-tabs">
-      <button id="auth-tab-register" class="active" onclick="switchAuthMode('register')">إنشاء حساب جديد</button>
-      <button id="auth-tab-login" onclick="switchAuthMode('login')">تسجيل الدخول</button>
+      <button type="button" id="auth-tab-register" class="active" onclick="switchAuthMode('register')">إنشاء حساب جديد</button>
+      <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')">تسجيل الدخول</button>
     </div>
 
     <!-- نموذج إنشاء حساب -->
     <form id="register-form" onsubmit="handleRegister(event)">
-      <label>البريد الإلكتروني    *</label>
-      <input type="text" id="reg-contact" required placeholder="مثال: user@email.com أو 0555..." />
+      <label>البريد الإلكتروني *</label>
+      <input type="email" id="reg-contact" required placeholder="مثال: user@email.com" />
 
       <label>كلمة السر (6 أحرف على الأقل) *</label>
       <input type="password" id="reg-password" minlength="6" required placeholder="أدخل كلمة سر قوية" />
@@ -291,32 +291,31 @@
         <option value="أنثى">أنثى</option>
       </select>
 
-      <button type="submit">إرسال رمز التحقق</button>
+      <button type="submit" id="register-submit-btn">إرسال رمز التحقق</button>
+      <p id="register-error" style="color:var(--danger); display:none; margin-top:8px;"></p>
     </form>
 
     <!-- خطوة تأكيد رمز التحقق (OTP) -->
     <div id="otp-box" style="display:none; margin-top:12px;">
-      
-
-        <div class="notice">
-  تم إرسال رمز/رابط التحقق إلى بريدك الإلكتروني عبر Supabase.
-        </div>
-          
+      <div class="notice">
+        تم إرسال رمز/رابط التحقق إلى بريدك الإلكتروني عبر Supabase. إذا وصلتك رسالة تحتوي على رمز من 6 أرقام فأدخله هنا، أو اضغط على رابط التفعيل في بريدك ثم جرّب الدخول.
+      </div>
       <label>أدخل رمز التحقق المكون من 6 أرقام *</label>
       <input type="text" id="otp-input" maxlength="6" placeholder="000000" />
-      <button onclick="verifyOtpAndCreate()">تأكيد الرمز وإنشاء الحساب</button>
-      <p id="otp-error" style="color:var(--danger); display:none;">الرمز غير صحيح، حاول مرة أخرى.</p>
+      <button type="button" id="verify-otp-btn" onclick="verifyOtpAndCreate()">تأكيد الرمز وإنشاء الحساب</button>
+      <button type="button" class="btn-secondary" onclick="resendSignupOtp()">إعادة إرسال الرمز</button>
+      <p id="otp-error" style="color:var(--danger); display:none; margin-top:8px;"></p>
     </div>
 
     <!-- نموذج تسجيل الدخول -->
     <form id="login-form" style="display:none;" onsubmit="handleLogin(event)">
-      <label>البريد الإلكتروني أو رقم الهاتف *</label>
-      <input type="text" id="login-contact" required placeholder="أدخل بريدك أو رقم هاتفك المسجل" />
+      <label>البريد الإلكتروني *</label>
+      <input type="email" id="login-contact" required placeholder="أدخل بريدك الإلكتروني المسجل" />
 
       <label>كلمة السر *</label>
       <input type="password" id="login-password" required placeholder="أدخل كلمة السر" />
 
-      <button type="submit">دخول</button>
+      <button type="submit" id="login-submit-btn">دخول</button>
       <p id="login-error" style="color:var(--danger); display:none; margin-top:8px;"></p>
     </form>
   </div>
@@ -515,7 +514,12 @@
   <button onclick="switchTab('settings', this)">الإعدادات</button>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+  const SUPABASE_URL = 'https://wedmjehldoolavhbuosy.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_pKco0OD3Ln1CPyVCiZmMbg_L58I38B6';
+  window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
   const defaultState = {
     isLoggedIn: false,
     user: null,
@@ -548,7 +552,6 @@
 
   let pendingInviteCode = (new URLSearchParams(window.location.search).get('join') || '').trim().toUpperCase();
   let pendingRegistration = null;
-  let generatedOtp = null;
   let pendingMemberName = '';
   let currentReceiptFile = null;
   let currentReceiptDataUrl = null;
@@ -613,65 +616,208 @@
     document.getElementById('auth-tab-register').classList.toggle('active', isReg);
     document.getElementById('auth-tab-login').classList.toggle('active', !isReg);
     document.getElementById('login-error').style.display = 'none';
+    document.getElementById('register-error').style.display = 'none';
     if (!isReg) document.getElementById('otp-box').style.display = 'none';
   }
 
-  function handleRegister(e) {
+  function syncUserFromSession(session) {
+    if (!session || !session.user) {
+      state.isLoggedIn = false;
+      return;
+    }
+    const u = session.user;
+    const meta = u.user_metadata || {};
+    state.user = {
+      id: u.id,
+      contact: u.email || (state.user && state.user.contact) || '',
+      username: meta.username || (state.user && state.user.username) || (u.email ? u.email.split('@')[0] : 'مستخدم'),
+      age: meta.age || (state.user && state.user.age) || '',
+      gender: meta.gender || (state.user && state.user.gender) || ''
+    };
+    state.isLoggedIn = true;
+    saveState();
+  }
+
+  async function handleRegister(e) {
     e.preventDefault();
     const contact = document.getElementById('reg-contact').value.trim();
     const password = document.getElementById('reg-password').value;
     const username = document.getElementById('reg-username').value.trim();
     const age = parseInt(document.getElementById('reg-age').value, 10);
     const gender = document.getElementById('reg-gender').value;
+    const errEl = document.getElementById('register-error');
+    const btn = document.getElementById('register-submit-btn');
+
+    errEl.style.display = 'none';
     if (!contact || password.length < 6 || !username || !age || !gender) return;
 
-    pendingRegistration = { contact, password, username, age, gender };
-    generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-    document.getElementById('demo-otp-code').textContent = generatedOtp;
-    document.getElementById('otp-box').style.display = 'block';
-    document.getElementById('otp-error').style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الإرسال...';
+
+    try {
+      const { data, error } = await window.supabaseClient.auth.signUp({
+        email: contact,
+        password,
+        options: {
+          emailRedirectTo: window.location.href.split('?')[0],
+          data: { username, age, gender }
+        }
+      });
+
+      if (error) {
+        errEl.textContent = error.message || 'تعذر إنشاء الحساب.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      pendingRegistration = { contact, password, username, age, gender };
+
+      if (data && data.session) {
+        syncUserFromSession(data.session);
+        pendingRegistration = null;
+        document.getElementById('otp-box').style.display = 'none';
+        renderAll();
+        return;
+      }
+
+      document.getElementById('otp-box').style.display = 'block';
+      document.getElementById('otp-error').style.display = 'none';
+    } catch (err) {
+      errEl.textContent = 'حدث خطأ في الاتصال بـ Supabase: ' + (err.message || '');
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'إرسال رمز التحقق';
+    }
   }
 
-  function verifyOtpAndCreate() {
+  async function resendSignupOtp() {
+    const email = (pendingRegistration && pendingRegistration.contact) || document.getElementById('reg-contact').value.trim();
+    const errEl = document.getElementById('otp-error');
+    if (!email) return;
+
+    const { error } = await window.supabaseClient.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: window.location.href.split('?')[0] }
+    });
+
+    if (error) {
+      errEl.textContent = error.message || 'تعذر إعادة إرسال الرمز.';
+      errEl.style.display = 'block';
+    } else {
+      errEl.textContent = 'تمت إعادة إرسال رسالة التحقق إلى بريدك.';
+      errEl.style.color = 'var(--success)';
+      errEl.style.display = 'block';
+    }
+  }
+
+  async function verifyOtpAndCreate() {
     const entered = document.getElementById('otp-input').value.trim();
-    if (!pendingRegistration) return;
-    if (entered !== generatedOtp) {
-      document.getElementById('otp-error').style.display = 'block';
+    const email = (pendingRegistration && pendingRegistration.contact) || document.getElementById('reg-contact').value.trim();
+    const password = (pendingRegistration && pendingRegistration.password) || document.getElementById('reg-password').value;
+    const errEl = document.getElementById('otp-error');
+    const btn = document.getElementById('verify-otp-btn');
+
+    errEl.style.color = 'var(--danger)';
+    errEl.style.display = 'none';
+
+    if (!email) {
+      errEl.textContent = 'أدخل البريد الإلكتروني أولاً.';
+      errEl.style.display = 'block';
       return;
     }
-    state.user = pendingRegistration;
-    state.isLoggedIn = true;
-    pendingRegistration = null;
-    generatedOtp = null;
-    document.getElementById('otp-input').value = '';
-    document.getElementById('otp-box').style.display = 'none';
-    saveState();
-    renderAll();
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التحقق...';
+
+    try {
+      let session = null;
+
+      if (entered) {
+        const { data, error } = await window.supabaseClient.auth.verifyOtp({
+          email,
+          token: entered,
+          type: 'email'
+        });
+        if (error) {
+          errEl.textContent = error.message || 'الرمز غير صحيح، حاول مرة أخرى.';
+          errEl.style.display = 'block';
+          return;
+        }
+        session = data.session;
+      }
+
+      if (!session && password) {
+        const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+        if (error) {
+          errEl.textContent = 'إذا فعّلت الحساب عبر الرابط في البريد، أعد المحاولة الآن؛ وإلا فأدخل الرمز الصحيح.';
+          errEl.style.display = 'block';
+          return;
+        }
+        session = data.session;
+      }
+
+      if (!session) {
+        const { data } = await window.supabaseClient.auth.getSession();
+        session = data.session;
+      }
+
+      if (!session) {
+        errEl.textContent = 'لم يتم تأكيد الحساب بعد. تحقق من بريدك الإلكتروني.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      syncUserFromSession(session);
+      pendingRegistration = null;
+      document.getElementById('otp-input').value = '';
+      document.getElementById('otp-box').style.display = 'none';
+      renderAll();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'تأكيد الرمز وإنشاء الحساب';
+    }
   }
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
     const contact = document.getElementById('login-contact').value.trim();
     const password = document.getElementById('login-password').value;
     const errEl = document.getElementById('login-error');
+    const btn = document.getElementById('login-submit-btn');
 
-    if (!state.user || state.user.contact !== contact) {
-      errEl.textContent = 'لم يتم العثور على حساب بهذا البريد أو الرقم. يرجى إنشاء حساب أولاً.';
-      errEl.style.display = 'block';
-      return;
-    }
-    if (state.user.password !== password) {
-      errEl.textContent = 'كلمة السر غير صحيحة.';
-      errEl.style.display = 'block';
-      return;
-    }
-    state.isLoggedIn = true;
     errEl.style.display = 'none';
-    saveState();
-    renderAll();
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الدخول...';
+
+    try {
+      const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+        email: contact,
+        password
+      });
+
+      if (error) {
+        errEl.textContent = error.message || 'بيانات الدخول غير صحيحة.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      syncUserFromSession(data.session);
+      renderAll();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
+    }
   }
 
-  function logout() {
+  async function logout() {
+    try {
+      await window.supabaseClient.auth.signOut();
+    } catch (_) {}
     state.isLoggedIn = false;
     saveState();
     renderAll();
@@ -935,7 +1081,6 @@
     const appScreen = document.getElementById('app-screen');
     const nav = document.getElementById('bottom-nav');
 
-    // إظهار تنبيه الدعوة في شاشة الدخول إذا كان الرابط يحتوي ?join=...
     const authBanner = document.getElementById('auth-invite-banner');
     if (pendingInviteCode && authBanner) {
       document.getElementById('auth-invite-code').textContent = pendingInviteCode;
@@ -955,21 +1100,18 @@
     appScreen.style.display = 'block';
     nav.style.display = 'flex';
 
-    // تعبئة رمز الدعوة تلقائياً في تبويب المجموعات إن وُجد
     const inviteInput = document.getElementById('invite-code-input');
     if (inviteInput && pendingInviteCode && !inviteInput.value) {
       inviteInput.value = pendingInviteCode;
     }
 
-    // Settings
-    document.getElementById('profile-name').value = state.user.username;
+    document.getElementById('profile-name').value = state.user.username || '';
     document.getElementById('gemini-api-key').value = state.geminiApiKey || '';
     document.getElementById('settings-account-info').textContent =
-      `الحساب: ${state.user.contact} | العمر: ${state.user.age} | الجنس: ${state.user.gender}`;
+      `الحساب: ${state.user.contact || ''} | العمر: ${state.user.age || '-'} | الجنس: ${state.user.gender || '-'}`;
     document.getElementById('trust-score-display').textContent = state.trustScore + '%';
     document.getElementById('settings-trust-badge').textContent = state.trustScore + '%';
 
-    // Freeze join if trustScore < 50
     const isFrozen = state.trustScore < 50;
     document.getElementById('freeze-notice').style.display = isFrozen ? 'block' : 'none';
     document.getElementById('join-member-name').disabled = isFrozen;
@@ -977,7 +1119,6 @@
     document.getElementById('invite-code-input').disabled = isFrozen;
     document.getElementById('join-by-link-btn').disabled = isFrozen;
 
-    // Group rendering
     const g = state.group;
     const paidCount = g.members.filter(m => m.status === 'paid').length;
     const totalCount = g.members.length;
@@ -1043,7 +1184,6 @@
       `;
     }).join('');
 
-    // Expenses
     const net = state.transactions.reduce((acc, t) => t.type === 'plus' ? acc + t.amount : acc - t.amount, 0);
     document.getElementById('net-balance').textContent = net.toFixed(2) + ' $';
     const txEl = document.getElementById('tx-list');
@@ -1063,7 +1203,6 @@
       `).join('');
     }
 
-    // Trust log
     document.getElementById('trust-log').innerHTML = state.trustLog.slice().reverse().map(l => `
       <div class="list-item">
         <div>
@@ -1123,9 +1262,14 @@
     renderAll();
   }
 
-  function saveProfile() {
+  async function saveProfile() {
     const name = document.getElementById('profile-name').value.trim();
-    if (name && state.user) state.user.username = name;
+    if (name && state.user) {
+      state.user.username = name;
+      try {
+        await window.supabaseClient.auth.updateUser({ data: { username: name } });
+      } catch (_) {}
+    }
     saveState();
     renderAll();
   }
@@ -1142,15 +1286,16 @@
     renderAll();
   }
 
-  renderAll();
-</script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const SUPABASE_URL = 'https://wedmjehldoolavhbuosy.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_pKco0OD3Ln1CPyVCiZmMbg_L58I38B6';
-  window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  console.log('Supabase connected:', SUPABASE_URL);
-</script>
+  window.supabaseClient.auth.onAuthStateChange((_event, session) => {
+    syncUserFromSession(session);
+    renderAll();
+  });
 
+  (async function initAuth() {
+    const { data } = await window.supabaseClient.auth.getSession();
+    syncUserFromSession(data.session);
+    renderAll();
+  })();
+</script>
 </body>
 </html>
