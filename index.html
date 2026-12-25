@@ -105,6 +105,15 @@
     .btn-minus { background: var(--danger); }
     .btn-secondary { background: #475569; }
     .btn-warning { background: var(--warning); }
+    .btn-link {
+      background: transparent;
+      color: var(--primary);
+      border: none;
+      padding: 6px 2px;
+      font-size: 0.88rem;
+      text-align: right;
+      margin-top: 4px;
+    }
 
     .list-item {
       display: flex;
@@ -179,6 +188,15 @@
       margin-top: 8px;
       line-height: 1.45;
     }
+    .success-box {
+      background: #dcfce7;
+      color: #166534;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
     .error-box {
       background: #fee2e2;
       color: #991b1b;
@@ -187,6 +205,14 @@
       font-size: 0.83rem;
       margin-top: 8px;
       line-height: 1.45;
+    }
+
+    .sub-panel {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
     }
 
     .receipt-thumb {
@@ -315,9 +341,45 @@
       <label>كلمة السر *</label>
       <input type="password" id="login-password" required placeholder="أدخل كلمة السر" />
 
+      <button type="button" class="btn-link" onclick="toggleForgotPasswordBox()">نسيت كلمة السر؟</button>
+
       <button type="submit" id="login-submit-btn">دخول</button>
       <p id="login-error" style="color:var(--danger); display:none; margin-top:8px;"></p>
     </form>
+
+    <!-- تدفق نسيت كلمة السر -->
+    <div id="forgot-password-box" class="sub-panel" style="display:none;">
+      <h3 style="margin-bottom:6px;">استعادة كلمة السر</h3>
+      <p class="muted">أدخل بريدك الإلكتروني لإرسال رمز التحقق، ثم أكّد الرمز لتعيين كلمة سر جديدة.</p>
+
+      <div id="forgot-step-email">
+        <label>البريد الإلكتروني *</label>
+        <input type="email" id="forgot-email" placeholder="مثال: user@email.com" />
+        <button type="button" id="send-reset-otp-btn" onclick="sendPasswordResetOtp()">إرسال رمز التحقق</button>
+      </div>
+
+      <div id="forgot-step-otp" style="display:none; margin-top:8px;">
+        <label>رمز التحقق المرسل إلى بريدك (6 أرقام) *</label>
+        <input type="text" id="forgot-otp-input" maxlength="8" placeholder="000000" />
+        <div class="btn-row">
+          <button type="button" id="verify-reset-otp-btn" onclick="verifyPasswordResetOtp()">تأكيد الرمز</button>
+          <button type="button" class="btn-secondary" onclick="sendPasswordResetOtp()">إعادة الإرسال</button>
+        </div>
+      </div>
+
+      <div id="forgot-step-newpass" style="display:none; margin-top:8px;">
+        <label>كلمة السر الجديدة (6 أحرف على الأقل) *</label>
+        <input type="password" id="forgot-new-password" minlength="6" placeholder="أدخل كلمة السر الجديدة" />
+
+        <label>تأكيد كلمة السر الجديدة *</label>
+        <input type="password" id="forgot-confirm-password" minlength="6" placeholder="أعد إدخال كلمة السر الجديدة" />
+
+        <button type="button" class="btn-plus" id="save-forgot-password-btn" onclick="saveForgotPassword()">حفظ كلمة السر الجديدة</button>
+      </div>
+
+      <button type="button" class="btn-secondary" onclick="toggleForgotPasswordBox(false)">العودة لتسجيل الدخول</button>
+      <div id="forgot-feedback" style="display:none;"></div>
+    </div>
   </div>
 </div>
 
@@ -465,6 +527,31 @@
       <input type="text" id="profile-name" placeholder="اسمك" />
       <button onclick="saveProfile()">حفظ الاسم</button>
 
+      <!-- تغيير كلمة المرور -->
+      <button type="button" class="btn-warning" onclick="toggleChangePasswordBox()">تغيير كلمة المرور</button>
+      <div id="change-password-box" class="sub-panel" style="display:none;">
+        <h3 style="margin-bottom:6px;">تغيير كلمة المرور</h3>
+
+        <div id="cp-step-current">
+          <label>كلمة السر الحالية *</label>
+          <input type="password" id="current-password-input" placeholder="أدخل كلمة السر الحالية" />
+          <button type="button" id="verify-current-pass-btn" onclick="verifyCurrentPassword()">تحقق من كلمة السر الحالية</button>
+        </div>
+
+        <div id="cp-step-new" style="display:none; margin-top:8px;">
+          <label>كلمة السر الجديدة (6 أحرف على الأقل) *</label>
+          <input type="password" id="new-password-input" minlength="6" placeholder="أدخل كلمة السر الجديدة" />
+
+          <label>تأكيد كلمة السر الجديدة *</label>
+          <input type="password" id="confirm-password-input" minlength="6" placeholder="أعد إدخال كلمة السر الجديدة" />
+
+          <button type="button" class="btn-plus" id="update-password-btn" onclick="submitPasswordChange()">حفظ كلمة السر الجديدة</button>
+        </div>
+
+        <button type="button" class="btn-secondary" onclick="toggleChangePasswordBox(false)">إلغاء</button>
+        <div id="change-password-feedback" style="display:none;"></div>
+      </div>
+
       <label>مفتاح Gemini API (تجريبي لفحص الوصول بالذكاء الاصطناعي)</label>
       <input type="password" id="gemini-api-key" placeholder="AIza..." />
       <button class="btn-secondary" onclick="saveApiKey()">حفظ المفتاح محلياً</button>
@@ -544,6 +631,8 @@
   let pendingMemberName = '';
   let currentReceiptFile = null;
   let currentReceiptDataUrl = null;
+  let currentPasswordVerified = false;
+  let recoveryOtpVerified = false;
 
   function getStorageKeyForUser(userId) {
     return userId ? `lamma_state_v1_${userId}` : 'lamma_state_v1_guest';
@@ -573,6 +662,13 @@
     } catch (e) {
       alert('تعذر الحفظ المحلي: مساحة المتصفح ممتلئة بسبب حجم الصور. سيتم لاحقاً رفع الصور إلى Supabase Storage بدل المتصفح.');
     }
+  }
+
+  function setFeedbackBox(el, type, message) {
+    if (!el) return;
+    el.className = type === 'error' ? 'error-box' : type === 'success' ? 'success-box' : 'notice';
+    el.textContent = message;
+    el.style.display = 'block';
   }
 
   function extractInviteCode(raw) {
@@ -664,7 +760,242 @@
     document.getElementById('auth-tab-login').classList.toggle('active', !isReg);
     document.getElementById('login-error').style.display = 'none';
     document.getElementById('register-error').style.display = 'none';
-    if (!isReg) document.getElementById('otp-box').style.display = 'none';
+    if (isReg) {
+      document.getElementById('forgot-password-box').style.display = 'none';
+    } else {
+      document.getElementById('otp-box').style.display = 'none';
+    }
+  }
+
+  function toggleForgotPasswordBox(forceState) {
+    const box = document.getElementById('forgot-password-box');
+    const loginForm = document.getElementById('login-form');
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : box.style.display === 'none';
+
+    if (shouldOpen) {
+      const loginEmail = document.getElementById('login-contact').value.trim();
+      if (loginEmail && !document.getElementById('forgot-email').value.trim()) {
+        document.getElementById('forgot-email').value = loginEmail;
+      }
+      recoveryOtpVerified = false;
+      document.getElementById('forgot-step-email').style.display = 'block';
+      document.getElementById('forgot-step-otp').style.display = 'none';
+      document.getElementById('forgot-step-newpass').style.display = 'none';
+      document.getElementById('forgot-feedback').style.display = 'none';
+      box.style.display = 'block';
+      loginForm.style.display = 'none';
+    } else {
+      box.style.display = 'none';
+      loginForm.style.display = 'block';
+    }
+  }
+
+  async function sendPasswordResetOtp() {
+    const email = document.getElementById('forgot-email').value.trim();
+    const fb = document.getElementById('forgot-feedback');
+    const btn = document.getElementById('send-reset-otp-btn');
+
+    if (!email) {
+      setFeedbackBox(fb, 'error', 'يرجى إدخال البريد الإلكتروني أولاً.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الإرسال...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split('?')[0]
+      });
+
+      if (error) {
+        setFeedbackBox(fb, 'error', error.message || 'تعذر إرسال رمز التحقق.');
+        return;
+      }
+
+      document.getElementById('forgot-step-otp').style.display = 'block';
+      setFeedbackBox(fb, 'notice', 'تم إرسال رمز التحقق إلى بريدك الإلكتروني. أدخل الرمز لتأكيده.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'إرسال رمز التحقق';
+    }
+  }
+
+  async function verifyPasswordResetOtp() {
+    const email = document.getElementById('forgot-email').value.trim();
+    const token = document.getElementById('forgot-otp-input').value.trim();
+    const fb = document.getElementById('forgot-feedback');
+    const btn = document.getElementById('verify-reset-otp-btn');
+
+    if (!email || !token) {
+      setFeedbackBox(fb, 'error', 'أدخل البريد الإلكتروني ورمز التحقق.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التحقق...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.verifyOtp({
+        email,
+        token,
+        type: 'recovery'
+      });
+
+      if (error) {
+        setFeedbackBox(fb, 'error', error.message || 'رمز التحقق غير صحيح.');
+        return;
+      }
+
+      recoveryOtpVerified = true;
+      document.getElementById('forgot-step-newpass').style.display = 'block';
+      setFeedbackBox(fb, 'success', 'تم التحقق من الرمز بنجاح. أدخل كلمة السر الجديدة وأكّدها.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'تأكيد الرمز';
+    }
+  }
+
+  async function saveForgotPassword() {
+    const newPass = document.getElementById('forgot-new-password').value;
+    const confirmPass = document.getElementById('forgot-confirm-password').value;
+    const fb = document.getElementById('forgot-feedback');
+    const btn = document.getElementById('save-forgot-password-btn');
+
+    if (!recoveryOtpVerified) {
+      const { data } = await window.supabaseClient.auth.getSession();
+      if (!data || !data.session) {
+        setFeedbackBox(fb, 'error', 'يجب تأكيد رمز التحقق أولاً قبل تعيين كلمة سر جديدة.');
+        return;
+      }
+    }
+
+    if (newPass.length < 6) {
+      setFeedbackBox(fb, 'error', 'كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.');
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setFeedbackBox(fb, 'error', 'كلمتا السر الجديدة غير متطابقتين.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الحفظ...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.updateUser({ password: newPass });
+      if (error) {
+        setFeedbackBox(fb, 'error', error.message || 'تعذر تحديث كلمة السر.');
+        return;
+      }
+
+      document.getElementById('forgot-otp-input').value = '';
+      document.getElementById('forgot-new-password').value = '';
+      document.getElementById('forgot-confirm-password').value = '';
+      recoveryOtpVerified = false;
+      setFeedbackBox(fb, 'success', 'تم تغيير كلمة السر بنجاح! يمكنك الآن تسجيل الدخول بكلمة السر الجديدة.');
+      setTimeout(() => {
+        toggleForgotPasswordBox(false);
+        const email = document.getElementById('forgot-email').value.trim();
+        if (email) document.getElementById('login-contact').value = email;
+      }, 1200);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'حفظ كلمة السر الجديدة';
+    }
+  }
+
+  function toggleChangePasswordBox(forceState) {
+    const box = document.getElementById('change-password-box');
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : box.style.display === 'none';
+
+    currentPasswordVerified = false;
+    document.getElementById('current-password-input').value = '';
+    document.getElementById('new-password-input').value = '';
+    document.getElementById('confirm-password-input').value = '';
+    document.getElementById('cp-step-current').style.display = 'block';
+    document.getElementById('cp-step-new').style.display = 'none';
+    document.getElementById('change-password-feedback').style.display = 'none';
+    box.style.display = shouldOpen ? 'block' : 'none';
+  }
+
+  async function verifyCurrentPassword() {
+    const currentPass = document.getElementById('current-password-input').value;
+    const fb = document.getElementById('change-password-feedback');
+    const btn = document.getElementById('verify-current-pass-btn');
+    const email = state.user && state.user.contact;
+
+    if (!email) {
+      setFeedbackBox(fb, 'error', 'تعذر تحديد بريد الحساب الحالي.');
+      return;
+    }
+    if (!currentPass) {
+      setFeedbackBox(fb, 'error', 'يرجى إدخال كلمة السر الحالية.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التحقق...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.signInWithPassword({
+        email,
+        password: currentPass
+      });
+
+      if (error) {
+        setFeedbackBox(fb, 'error', 'كلمة السر الحالية غير صحيحة.');
+        return;
+      }
+
+      currentPasswordVerified = true;
+      document.getElementById('cp-step-new').style.display = 'block';
+      setFeedbackBox(fb, 'success', 'تم التحقق من كلمة السر الحالية. أدخل كلمة السر الجديدة وأكّدها.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'تحقق من كلمة السر الحالية';
+    }
+  }
+
+  async function submitPasswordChange() {
+    const newPass = document.getElementById('new-password-input').value;
+    const confirmPass = document.getElementById('confirm-password-input').value;
+    const fb = document.getElementById('change-password-feedback');
+    const btn = document.getElementById('update-password-btn');
+
+    if (!currentPasswordVerified) {
+      setFeedbackBox(fb, 'error', 'تحقق من كلمة السر الحالية أولاً.');
+      return;
+    }
+    if (newPass.length < 6) {
+      setFeedbackBox(fb, 'error', 'كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.');
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setFeedbackBox(fb, 'error', 'كلمتا السر الجديدة غير متطابقتين.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التحديث...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.updateUser({ password: newPass });
+      if (error) {
+        setFeedbackBox(fb, 'error', error.message || 'تعذر تحديث كلمة السر.');
+        return;
+      }
+
+      currentPasswordVerified = false;
+      document.getElementById('current-password-input').value = '';
+      document.getElementById('new-password-input').value = '';
+      document.getElementById('confirm-password-input').value = '';
+      document.getElementById('cp-step-new').style.display = 'none';
+      setFeedbackBox(fb, 'success', 'تم تغيير كلمة المرور بنجاح.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'حفظ كلمة السر الجديدة';
+    }
   }
 
   function syncUserFromSession(session) {
