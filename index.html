@@ -272,7 +272,7 @@
 
     <!-- نموذج إنشاء حساب -->
     <form id="register-form" onsubmit="handleRegister(event)">
-      <label>البريد الإلكتروني أو رقم الهاتف *</label>
+      <label>البريد الإلكتروني    *</label>
       <input type="text" id="reg-contact" required placeholder="مثال: user@email.com أو 0555..." />
 
       <label>كلمة السر (6 أحرف على الأقل) *</label>
@@ -296,9 +296,12 @@
 
     <!-- خطوة تأكيد رمز التحقق (OTP) -->
     <div id="otp-box" style="display:none; margin-top:12px;">
-      <div class="notice">
-      تنبيه تقني: سيصلك الرمز في البريد الإلكتروني؛ : <strong id="demo-otp-code"></strong>
-      </div>
+      
+
+        <div class="notice">
+  تم إرسال رمز/رابط التحقق إلى بريدك الإلكتروني عبر Supabase.
+        </div>
+          
       <label>أدخل رمز التحقق المكون من 6 أرقام *</label>
       <input type="text" id="otp-input" maxlength="6" placeholder="000000" />
       <button onclick="verifyOtpAndCreate()">تأكيد الرمز وإنشاء الحساب</button>
