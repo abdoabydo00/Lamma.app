@@ -284,7 +284,7 @@
 <header>تطبيق لمّة ومصاريف</header>
 
 <!-- شاشة تسجيل الدخول / إنشاء حساب -->
-<div id="auth-screen" class="container" style="display:none;">
+<div id="auth-screen" class="container">
   <div class="card">
     <h3>مرحباً بك 👋</h3>
     <p>تطبيق لتنظيم الجمعيات ومتابعة الالتزام ومصاريفك اليومية بكل شفافية.</p>
@@ -296,7 +296,6 @@
       <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')">تسجيل الدخول</button>
     </div>
 
-    <!-- نموذج إنشاء حساب -->
     <form id="register-form" onsubmit="handleRegister(event)">
       <label>البريد الإلكتروني *</label>
       <input type="email" id="reg-contact" required placeholder="مثال: user@email.com" />
@@ -321,7 +320,6 @@
       <p id="register-error" style="color:var(--danger); display:none; margin-top:8px;"></p>
     </form>
 
-    <!-- خطوة تأكيد رمز التحقق (OTP) -->
     <div id="otp-box" style="display:none; margin-top:12px;">
       <div class="notice">
         تم إرسال رمز/رابط التحقق إلى بريدك الإلكتروني عبر Supabase. إذا وصلتك رسالة تحتوي على رمز من 6 أرقام فأدخله هنا، أو اضغط على رابط التفعيل في بريدك ثم جرّب الدخول.
@@ -333,7 +331,6 @@
       <p id="otp-error" style="color:var(--danger); display:none; margin-top:8px;"></p>
     </div>
 
-    <!-- نموذج تسجيل الدخول -->
     <form id="login-form" style="display:none;" onsubmit="handleLogin(event)">
       <label>البريد الإلكتروني *</label>
       <input type="email" id="login-contact" required placeholder="أدخل بريدك الإلكتروني المسجل" />
@@ -347,7 +344,6 @@
       <p id="login-error" style="color:var(--danger); display:none; margin-top:8px;"></p>
     </form>
 
-    <!-- تدفق نسيت كلمة السر -->
     <div id="forgot-password-box" class="sub-panel" style="display:none;">
       <h3 style="margin-bottom:6px;">استعادة كلمة السر</h3>
       <p class="muted">أدخل بريدك الإلكتروني لإرسال رابط/رمز الاستعادة، ثم عيّن كلمة سر جديدة.</p>
@@ -431,7 +427,6 @@
       <p id="cycle-progress-text" class="muted" style="margin-top:6px;"></p>
     </div>
 
-    <!-- الدخول إلى مجموعة عبر رابط الدعوة -->
     <div class="card" id="invite-join-card">
       <h3>الدخول إلى مجموعة عبر رابط الدعوة</h3>
       <p class="muted">الصق رابط الدعوة أو رمز المجموعة (مثال: FAM-XXXXX).</p>
@@ -442,7 +437,6 @@
       <p id="invite-join-feedback" class="muted" style="display:none; margin-top:6px;"></p>
     </div>
 
-    <!-- طلب الدخول لمجموعة جديدة -->
     <div class="card">
       <h3>إضافة عضو / طلب الدخول إلى المجموعة</h3>
       <div id="freeze-notice" class="error-box" style="display:none; margin-bottom:8px;">
@@ -454,7 +448,6 @@
       </div>
     </div>
 
-    <!-- رفع إثبات الدفع والتحقق بالذكاء الاصطناعي -->
     <div class="card">
       <h3>رفع إثبات الدفع وفحصه بالذكاء الاصطناعي</h3>
       <label>اختر العضو صاحب الدفع</label>
@@ -471,7 +464,6 @@
       <div id="receipt-status-box"></div>
     </div>
 
-    <!-- جدول الأدوار وحالة الدفع -->
     <div class="card">
       <h3>جدول الأدوار وحالة الدفع</h3>
       <p class="muted">لا يمكن تغيير الحالة يدوياً؛ تُحدّث بعد فحص الوصل وتأكيد المستلم/المسؤول.</p>
@@ -483,7 +475,7 @@
   <section id="tab-expenses" class="tab-content">
     <div class="card">
       <h3>الرصيد الصافي الحالي</h3>
-      <div id="net-balance" class="balance-box">0.00 $</div>
+      <div id="net-balance" class="balance-box">0.00 د.ج</div>
 
       <label>العملة</label>
       <select id="tx-currency" onchange="changeCurrency(this.value)">
@@ -534,7 +526,6 @@
       <input type="text" id="profile-name" placeholder="اسمك" />
       <button onclick="saveProfile()">حفظ الاسم</button>
 
-      <!-- تغيير كلمة المرور -->
       <button type="button" class="btn-warning" onclick="toggleChangePasswordBox()">تغيير كلمة المرور</button>
       <div id="change-password-box" class="sub-panel" style="display:none;">
         <h3 style="margin-bottom:6px;">تغيير كلمة المرور</h3>
@@ -578,7 +569,6 @@
 
 </div>
 
-<!-- نافذة تحذير الدخول إلى مجموعة جديدة -->
 <div id="join-warning-modal" class="modal-backdrop">
   <div class="modal-card">
     <h3>⚠️ تنبيه قبل الدخول للمجموعة</h3>
@@ -593,7 +583,6 @@
   </div>
 </div>
 
-<!-- نافذة معاينة صورة الوصل داخل الصفحة -->
 <div id="image-preview-modal" class="modal-backdrop" onclick="closeImageModal()">
   <div class="modal-card" onclick="event.stopPropagation()">
     <h3>معاينة الوصل</h3>
@@ -602,7 +591,6 @@
   </div>
 </div>
 
-<!-- شريط التنقل السفلي -->
 <nav id="bottom-nav" style="display:none;">
   <button class="active" onclick="switchTab('groups', this)">المجموعات</button>
   <button onclick="switchTab('expenses', this)">مصروفي</button>
@@ -614,7 +602,9 @@
 <script>
   const SUPABASE_URL = 'https://wedmjehldoolavhbuosy.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_pKco0OD3Ln1CPyVCiZmMbg_L58I38B6';
-  window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  window.supabaseClient = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
 
   const CURRENCIES = {
     DZD: { symbol: 'د.ج', label: 'د.ج', rateFromUSD: 135 },
@@ -675,5 +665,1130 @@
     try {
       localStorage.setItem(getStorageKeyForUser(activeUserId), JSON.stringify(state));
     } catch (e) {
-      alert('تعذر الحفظ المحلي: مساحة المتصفح ممتلئة بسبب حجم الصور. سيتم لاحقاً رفع الصور إلى Supabase Storage بدل المتصفح.');
+      alert('تعذر الحفظ المحلي: مساحة المتصفح ممتلئة بسبب حجم الصور.');
     }
+  }
+
+  function formatMoney(amount, currencyCode) {
+    const code = CURRENCIES[currencyCode] ? currencyCode : 'DZD';
+    const info = CURRENCIES[code];
+    const val = Number(amount || 0).toFixed(2);
+    return code === 'USD' ? `${info.symbol} ${val}` : `${val} ${info.symbol}`;
+  }
+
+  function convertAmount(amount, fromCode, toCode) {
+    const from = CURRENCIES[fromCode] ? fromCode : 'USD';
+    const to = CURRENCIES[toCode] ? toCode : 'USD';
+    if (from === to) return Number(amount || 0);
+    const inUSD = Number(amount || 0) / CURRENCIES[from].rateFromUSD;
+    return inUSD * CURRENCIES[to].rateFromUSD;
+  }
+
+  function changeCurrency(newCode) {
+    if (!CURRENCIES[newCode]) return;
+    state.currency = newCode;
+    saveState();
+    renderAll();
+  }
+
+  function setFeedbackBox(el, type, message) {
+    if (!el) return;
+    el.className = type === 'error' ? 'error-box' : type === 'success' ? 'success-box' : 'notice';
+    el.textContent = message;
+    el.style.display = 'block';
+  }
+
+  function extractInviteCode(raw) {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) return '';
+    try {
+      const url = new URL(trimmed);
+      return (url.searchParams.get('join') || '').trim().toUpperCase();
+    } catch (_) {
+      return trimmed.toUpperCase();
+    }
+  }
+
+  function createNewGroup() {
+    const ownerName = (state.user && state.user.username) || 'المسؤول';
+    state.group = {
+      code: 'GRP-' + Math.random().toString(36).substring(2, 7).toUpperCase(),
+      recipient: '',
+      amount: 10,
+      duration: 'شهرية',
+      active: false,
+      members: [
+        {
+          id: Date.now(),
+          name: ownerName,
+          joinedAt: Date.now(),
+          status: 'unpaid',
+          paidAt: null,
+          receipt: null,
+          aiNote: 'منشئ المجموعة'
+        }
+      ]
+    };
+    saveState();
+    renderAll();
+  }
+
+  function joinByInviteInput() {
+    if (state.trustScore < 50) {
+      alert('صلاحية الدخول لمجموعات جديدة مجمدة لأن تقييم الالتزام أقل من 50%.');
+      return;
+    }
+    const raw = document.getElementById('invite-code-input').value;
+    const code = extractInviteCode(raw);
+    const fb = document.getElementById('invite-join-feedback');
+    if (!code) {
+      fb.textContent = 'يرجى إدخال رابط أو رمز دعوة صحيح.';
+      fb.style.color = 'var(--danger)';
+      fb.style.display = 'block';
+      return;
+    }
+    if (!state.group) {
+      state.group = {
+        code,
+        recipient: '',
+        amount: 10,
+        duration: 'شهرية',
+        active: true,
+        members: []
+      };
+    } else {
+      state.group.code = code;
+    }
+    pendingInviteCode = code;
+    fb.textContent = `تم قراءة رمز الدعوة: ${code}`;
+    fb.style.color = 'var(--success)';
+    fb.style.display = 'block';
+    const defaultName = (state.user && state.user.username) ? state.user.username : 'عضو جديد';
+    document.getElementById('join-member-name').value = defaultName;
+    openJoinWarning();
+  }
+
+  function openImageModal(src) {
+    if (!src) return;
+    document.getElementById('modal-receipt-img').src = src;
+    document.getElementById('image-preview-modal').classList.add('open');
+  }
+
+  function closeImageModal() {
+    document.getElementById('image-preview-modal').classList.remove('open');
+    document.getElementById('modal-receipt-img').src = '';
+  }
+
+  function switchAuthMode(mode) {
+    const isReg = mode === 'register';
+    document.getElementById('register-form').style.display = isReg ? 'block' : 'none';
+    document.getElementById('login-form').style.display = isReg ? 'none' : 'block';
+    document.getElementById('auth-tab-register').classList.toggle('active', isReg);
+    document.getElementById('auth-tab-login').classList.toggle('active', !isReg);
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('register-error').style.display = 'none';
+    if (isReg) {
+      document.getElementById('forgot-password-box').style.display = 'none';
+    } else {
+      document.getElementById('otp-box').style.display = 'none';
+    }
+  }
+
+  function toggleForgotPasswordBox(forceState) {
+    const box = document.getElementById('forgot-password-box');
+    const loginForm = document.getElementById('login-form');
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : box.style.display === 'none';
+
+    if (shouldOpen) {
+      const loginEmail = document.getElementById('login-contact').value.trim();
+      if (loginEmail && !document.getElementById('forgot-email').value.trim()) {
+        document.getElementById('forgot-email').value = loginEmail;
+      }
+      recoveryOtpVerified = false;
+      document.getElementById('forgot-step-email').style.display = 'block';
+      document.getElementById('forgot-step-otp').style.display = 'none';
+      document.getElementById('forgot-step-newpass').style.display = 'none';
+      document.getElementById('forgot-feedback').style.display = 'none';
+      box.style.display = 'block';
+      loginForm.style.display = 'none';
+    } else {
+      box.style.display = 'none';
+      loginForm.style.display = 'block';
+    }
+  }
+
+  async function sendPasswordResetOtp() {
+    if (!window.supabaseClient) return;
+    const email = document.getElementById('forgot-email').value.trim();
+    const fb = document.getElementById('forgot-feedback');
+    const btn = document.getElementById('send-reset-otp-btn');
+
+    if (!email) {
+      setFeedbackBox(fb, 'error', 'يرجى إدخال البريد الإلكتروني أولاً.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الإرسال...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.href.split('?')[0]
+      });
+
+      if (error) {
+        setFeedbackBox(fb, 'error', error.message || 'تعذر إرسال رسالة الاستعادة.');
+        return;
+      }
+
+      document.getElementById('forgot-step-otp').style.display = 'block';
+      setFeedbackBox(fb, 'notice', 'تم إرسال رسالة الاستعادة إلى بريدك. يمكنك الضغط على الرابط في الرسالة أو إدخال الرمز إن وُجد.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'إرسال رمز التحقق';
+    }
+  }
+
+  async function verifyPasswordResetOtp() {
+    if (!window.supabaseClient) return;
+    const email = document.getElementById('forgot-email').value.trim();
+    const token = document.getElementById('forgot-otp-input').value.trim();
+    const fb = document.getElementById('forgot-feedback');
+    const btn = document.getElementById('verify-reset-otp-btn');
+
+    if (!email || !token) {
+      setFeedbackBox(fb, 'error', 'أدخل البريد الإلكتروني ورمز التحقق.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التحقق...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.verifyOtp({
+        email,
+        token,
+        type: 'recovery'
+      });
+
+      if (error) {
+        setFeedbackBox(fb, 'error', error.message || 'رمز التحقق غير صحيح.');
+        return;
+      }
+
+      recoveryOtpVerified = true;
+      document.getElementById('forgot-step-newpass').style.display = 'block';
+      setFeedbackBox(fb, 'success', 'تم التحقق من الرمز بنجاح. أدخل كلمة السر الجديدة وأكّدها.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'تأكيد الرمز';
+    }
+  }
+
+  async function saveForgotPassword() {
+    if (!window.supabaseClient) return;
+    const newPass = document.getElementById('forgot-new-password').value;
+    const confirmPass = document.getElementById('forgot-confirm-password').value;
+    const fb = document.getElementById('forgot-feedback');
+    const btn = document.getElementById('save-forgot-password-btn');
+
+    if (!recoveryOtpVerified) {
+      const { data } = await window.supabaseClient.auth.getSession();
+      if (!data || !data.session) {
+        setFeedbackBox(fb, 'error', 'افتح رابط الاستعادة من بريدك أو أكّد الرمز أولاً.');
+        return;
+      }
+    }
+
+    if (newPass.length < 6) {
+      setFeedbackBox(fb, 'error', 'كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.');
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setFeedbackBox(fb, 'error', 'كلمتا السر الجديدة غير متطابقتين.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الحفظ...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.updateUser({ password: newPass });
+      if (error) {
+        setFeedbackBox(fb, 'error', error.message || 'تعذر تحديث كلمة السر.');
+        return;
+      }
+
+      document.getElementById('forgot-otp-input').value = '';
+      document.getElementById('forgot-new-password').value = '';
+      document.getElementById('forgot-confirm-password').value = '';
+      recoveryOtpVerified = false;
+      setFeedbackBox(fb, 'success', 'تم تغيير كلمة السر بنجاح! يمكنك الآن تسجيل الدخول بكلمة السر الجديدة.');
+      setTimeout(() => {
+        toggleForgotPasswordBox(false);
+        const email = document.getElementById('forgot-email').value.trim();
+        if (email) document.getElementById('login-contact').value = email;
+      }, 1200);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'حفظ كلمة السر الجديدة';
+    }
+  }
+
+  function toggleChangePasswordBox(forceState) {
+    const box = document.getElementById('change-password-box');
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : box.style.display === 'none';
+
+    currentPasswordVerified = false;
+    document.getElementById('current-password-input').value = '';
+    document.getElementById('new-password-input').value = '';
+    document.getElementById('confirm-password-input').value = '';
+    document.getElementById('cp-step-current').style.display = 'block';
+    document.getElementById('cp-step-new').style.display = 'none';
+    document.getElementById('change-password-feedback').style.display = 'none';
+    box.style.display = shouldOpen ? 'block' : 'none';
+  }
+
+  async function verifyCurrentPassword() {
+    if (!window.supabaseClient) return;
+    const currentPass = document.getElementById('current-password-input').value;
+    const fb = document.getElementById('change-password-feedback');
+    const btn = document.getElementById('verify-current-pass-btn');
+    const email = state.user && state.user.contact;
+
+    if (!email) {
+      setFeedbackBox(fb, 'error', 'تعذر تحديد بريد الحساب الحالي.');
+      return;
+    }
+    if (!currentPass) {
+      setFeedbackBox(fb, 'error', 'يرجى إدخال كلمة السر الحالية.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التحقق...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.signInWithPassword({
+        email,
+        password: currentPass
+      });
+
+      if (error) {
+        setFeedbackBox(fb, 'error', 'كلمة السر الحالية غير صحيحة.');
+        return;
+      }
+
+      currentPasswordVerified = true;
+      document.getElementById('cp-step-new').style.display = 'block';
+      setFeedbackBox(fb, 'success', 'تم التحقق من كلمة السر الحالية. أدخل كلمة السر الجديدة وأكّدها.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'تحقق من كلمة السر الحالية';
+    }
+  }
+
+  async function submitPasswordChange() {
+    if (!window.supabaseClient) return;
+    const newPass = document.getElementById('new-password-input').value;
+    const confirmPass = document.getElementById('confirm-password-input').value;
+    const fb = document.getElementById('change-password-feedback');
+    const btn = document.getElementById('update-password-btn');
+
+    if (!currentPasswordVerified) {
+      setFeedbackBox(fb, 'error', 'تحقق من كلمة السر الحالية أولاً.');
+      return;
+    }
+    if (newPass.length < 6) {
+      setFeedbackBox(fb, 'error', 'كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.');
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setFeedbackBox(fb, 'error', 'كلمتا السر الجديدة غير متطابقتين.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التحديث...';
+
+    try {
+      const { error } = await window.supabaseClient.auth.updateUser({ password: newPass });
+      if (error) {
+        setFeedbackBox(fb, 'error', error.message || 'تعذر تحديث كلمة السر.');
+        return;
+      }
+
+      currentPasswordVerified = false;
+      document.getElementById('current-password-input').value = '';
+      document.getElementById('new-password-input').value = '';
+      document.getElementById('confirm-password-input').value = '';
+      document.getElementById('cp-step-new').style.display = 'none';
+      setFeedbackBox(fb, 'success', 'تم تغيير كلمة المرور بنجاح.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'حفظ كلمة السر الجديدة';
+    }
+  }
+
+  function syncUserFromSession(session) {
+    if (!session || !session.user) {
+      activeUserId = null;
+      state = createEmptyState(null);
+      return;
+    }
+    const u = session.user;
+    const meta = u.user_metadata || {};
+    const userObj = {
+      id: u.id,
+      contact: u.email || '',
+      username: meta.username || (u.email ? u.email.split('@')[0] : 'مستخدم'),
+      age: meta.age || '',
+      gender: meta.gender || ''
+    };
+    loadStateForUser(userObj);
+    saveState();
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    if (!window.supabaseClient) return;
+    const contact = document.getElementById('reg-contact').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const username = document.getElementById('reg-username').value.trim();
+    const age = parseInt(document.getElementById('reg-age').value, 10);
+    const gender = document.getElementById('reg-gender').value;
+    const errEl = document.getElementById('register-error');
+    const btn = document.getElementById('register-submit-btn');
+
+    errEl.style.display = 'none';
+    if (!contact || password.length < 6 || !username || !age || !gender) return;
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الإرسال...';
+
+    try {
+      const { data, error } = await window.supabaseClient.auth.signUp({
+        email: contact,
+        password,
+        options: {
+          emailRedirectTo: window.location.href.split('?')[0],
+          data: { username, age, gender }
+        }
+      });
+
+      if (error) {
+        errEl.textContent = error.message || 'تعذر إنشاء الحساب.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      pendingRegistration = { contact, password, username, age, gender };
+
+      if (data && data.session) {
+        syncUserFromSession(data.session);
+        pendingRegistration = null;
+        document.getElementById('otp-box').style.display = 'none';
+        renderAll();
+        return;
+      }
+
+      document.getElementById('otp-box').style.display = 'block';
+      document.getElementById('otp-error').style.display = 'none';
+    } catch (err) {
+      errEl.textContent = 'حدث خطأ في الاتصال بـ Supabase: ' + (err.message || '');
+      errEl.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'إرسال رمز التحقق';
+    }
+  }
+
+  async function resendSignupOtp() {
+    if (!window.supabaseClient) return;
+    const email = (pendingRegistration && pendingRegistration.contact) || document.getElementById('reg-contact').value.trim();
+    const errEl = document.getElementById('otp-error');
+    if (!email) return;
+
+    const { error } = await window.supabaseClient.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: window.location.href.split('?')[0] }
+    });
+
+    if (error) {
+      errEl.textContent = error.message || 'تعذر إعادة إرسال الرمز.';
+      errEl.style.display = 'block';
+    } else {
+      errEl.textContent = 'تمت إعادة إرسال رسالة التحقق إلى بريدك.';
+      errEl.style.color = 'var(--success)';
+      errEl.style.display = 'block';
+    }
+  }
+
+  async function verifyOtpAndCreate() {
+    if (!window.supabaseClient) return;
+    const entered = document.getElementById('otp-input').value.trim();
+    const email = (pendingRegistration && pendingRegistration.contact) || document.getElementById('reg-contact').value.trim();
+    const password = (pendingRegistration && pendingRegistration.password) || document.getElementById('reg-password').value;
+    const errEl = document.getElementById('otp-error');
+    const btn = document.getElementById('verify-otp-btn');
+
+    errEl.style.color = 'var(--danger)';
+    errEl.style.display = 'none';
+
+    if (!email) {
+      errEl.textContent = 'أدخل البريد الإلكتروني أولاً.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'جارٍ التحقق...';
+
+    try {
+      let session = null;
+
+      if (entered) {
+        const { data, error } = await window.supabaseClient.auth.verifyOtp({
+          email,
+          token: entered,
+          type: 'email'
+        });
+        if (error) {
+          errEl.textContent = error.message || 'الرمز غير صحيح، حاول مرة أخرى.';
+          errEl.style.display = 'block';
+          return;
+        }
+        session = data.session;
+      }
+
+      if (!session && password) {
+        const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+        if (error) {
+          errEl.textContent = 'إذا فعّلت الحساب عبر الرابط في البريد، أعد المحاولة الآن؛ وإلا فأدخل الرمز الصحيح.';
+          errEl.style.display = 'block';
+          return;
+        }
+        session = data.session;
+      }
+
+      if (!session) {
+        const { data } = await window.supabaseClient.auth.getSession();
+        session = data.session;
+      }
+
+      if (!session) {
+        errEl.textContent = 'لم يتم تأكيد الحساب بعد. تحقق من بريدك الإلكتروني.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      syncUserFromSession(session);
+      pendingRegistration = null;
+      document.getElementById('otp-input').value = '';
+      document.getElementById('otp-box').style.display = 'none';
+      renderAll();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'تأكيد الرمز وإنشاء الحساب';
+    }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    if (!window.supabaseClient) return;
+    const contact = document.getElementById('login-contact').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errEl = document.getElementById('login-error');
+    const btn = document.getElementById('login-submit-btn');
+
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الدخول...';
+
+    try {
+      const { data, error } = await window.supabaseClient.auth.signInWithPassword({
+        email: contact,
+        password
+      });
+
+      if (error) {
+        errEl.textContent = error.message || 'بيانات الدخول غير صحيحة.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      syncUserFromSession(data.session);
+      renderAll();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
+    }
+  }
+
+  async function logout() {
+    try {
+      if (window.supabaseClient) await window.supabaseClient.auth.signOut();
+    } catch (_) {}
+    activeUserId = null;
+    state = createEmptyState(null);
+    renderAll();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function getInviteUrl() {
+    if (!state.group || !state.group.code) return '';
+    const base = window.location.href.split('?')[0];
+    return `${base}?join=${state.group.code}`;
+  }
+
+  function copyInviteLink() {
+    const input = document.getElementById('invite-link-input');
+    if (!input.value) return;
+    input.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(input.value).catch(() => document.execCommand('copy'));
+    } else {
+      document.execCommand('copy');
+    }
+    const fb = document.getElementById('copy-feedback');
+    fb.style.display = 'block';
+    setTimeout(() => { fb.style.display = 'none'; }, 2500);
+  }
+
+  function openJoinWarning() {
+    if (state.trustScore < 50) {
+      alert('صلاحية الدخول لمجموعات جديدة مجمدة لأن تقييم الالتزام أقل من 50%.');
+      return;
+    }
+    const name = document.getElementById('join-member-name').value.trim();
+    if (!name) return;
+    pendingMemberName = name;
+    const codeInfo = document.getElementById('join-modal-code-info');
+    if (pendingInviteCode) {
+      codeInfo.textContent = `رمز الدعوة المستخدم: ${pendingInviteCode}`;
+      codeInfo.style.display = 'block';
+    } else {
+      codeInfo.style.display = 'none';
+    }
+    document.getElementById('join-warning-modal').classList.add('open');
+  }
+
+  function closeJoinWarning() {
+    pendingMemberName = '';
+    document.getElementById('join-warning-modal').classList.remove('open');
+  }
+
+  function confirmJoinMember() {
+    if (!pendingMemberName) return;
+    if (!state.group) {
+      state.group = {
+        code: pendingInviteCode || ('GRP-' + Math.random().toString(36).substring(2, 7).toUpperCase()),
+        recipient: '',
+        amount: 10,
+        duration: 'شهرية',
+        active: true,
+        members: []
+      };
+    }
+    state.group.members.push({
+      id: Date.now(),
+      name: pendingMemberName,
+      joinedAt: Date.now(),
+      status: 'unpaid',
+      paidAt: null,
+      receipt: null,
+      aiNote: pendingInviteCode ? `انضم عبر رابط الدعوة (${pendingInviteCode})` : 'لم يُرفع وصل'
+    });
+    document.getElementById('join-member-name').value = '';
+    const fb = document.getElementById('invite-join-feedback');
+    if (fb && pendingInviteCode) {
+      fb.textContent = `✅ تمت إضافة «${pendingMemberName}» عبر رمز الدعوة (${pendingInviteCode}).`;
+      fb.style.color = 'var(--success)';
+      fb.style.display = 'block';
+    }
+    closeJoinWarning();
+    saveState();
+    renderAll();
+  }
+
+  function previewReceipt(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    currentReceiptFile = file;
+    const reader = new FileReader();
+    reader.onload = () => {
+      currentReceiptDataUrl = reader.result;
+      const img = document.getElementById('receipt-preview');
+      img.src = currentReceiptDataUrl;
+      img.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function verifyReceiptWithGemini(base64DataUrl, mimeType, refCode) {
+    const apiKey = (state.geminiApiKey || '').trim();
+    if (!apiKey) return null;
+
+    const base64Only = base64DataUrl.split(',')[1];
+    const prompt = `
+أنت مدقق إثباتات دفع لتطبيق جمعيات. افحص الصورة المرفقة بدقة وأجب بـ JSON فقط دون أي نص إضافي:
+{
+  "is_receipt": boolean,
+  "amount_matches": boolean,
+  "recipient_matches": boolean,
+  "date_looks_valid": boolean,
+  "tampering_suspected": boolean,
+  "reason": "سبب مختصر بالعربية"
+}
+البيانات المتوقعة:
+- المبلغ المطلوب: ${state.group ? state.group.amount : 0}$
+- المستلم المتوقع: ${state.group ? state.group.recipient : ''}
+- رقم المرجع المدخل: ${refCode || 'غير مذكور'}
+- تاريخ اليوم: ${new Date().toLocaleDateString('ar')}
+`;
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: mimeType || 'image/jpeg', data: base64Only } }
+            ]
+          }]
+        })
+      }
+    );
+
+    if (!res.ok) throw new Error('فشل الاتصال بواجهة الذكاء الاصطناعي');
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('تعذر قراءة تقرير الذكاء الاصطناعي');
+    return JSON.parse(jsonMatch[0]);
+  }
+
+  async function submitPaymentReceipt() {
+    const statusBox = document.getElementById('receipt-status-box');
+    if (!state.group || !state.group.members.length) {
+      statusBox.innerHTML = '<div class="error-box">❌ أنشئ مجموعة أو أضف عضواً أولاً.</div>';
+      return;
+    }
+
+    const memberId = parseInt(document.getElementById('receipt-member-select').value, 10);
+    const refCode = document.getElementById('receipt-ref').value.trim();
+    const btn = document.getElementById('verify-receipt-btn');
+
+    if (!currentReceiptDataUrl || !currentReceiptFile) {
+      statusBox.innerHTML = '<div class="error-box">❌ يرجى اختيار صورة وصل الدفع أولاً.</div>';
+      return;
+    }
+
+    if (refCode && state.usedRefs.includes(refCode.toLowerCase())) {
+      statusBox.innerHTML = '<div class="error-box">❌ مرفوض: رقم المرجع هذا مستخدم مسبقاً في وصل آخر.</div>';
+      return;
+    }
+
+    const member = state.group.members.find(m => m.id === memberId);
+    if (!member) return;
+
+    btn.disabled = true;
+    statusBox.innerHTML = '<div class="notice">🔎 جارٍ فحص الوصل...</div>';
+
+    const lowerName = (currentReceiptFile.name || '').toLowerCase();
+    const looksLikeGameOrMeme = /(efootball|pes|fifa|game|meme|screenshot_game|gameplay)/i.test(lowerName);
+
+    let verdict = {
+      passed: false,
+      needsAdminConfirm: false,
+      message: ''
+    };
+
+    try {
+      if (state.geminiApiKey && state.geminiApiKey.trim()) {
+        const ai = await verifyReceiptWithGemini(currentReceiptDataUrl, currentReceiptFile.type, refCode);
+        if (!ai.is_receipt || ai.tampering_suspected) {
+          verdict = {
+            passed: false,
+            needsAdminConfirm: false,
+            message: `❌ تم رفض الوصل: ${ai.reason || 'الصورة ليست إيصالاً صالحاً أو عليها شبهة تلاعب.'}`
+          };
+        } else if (ai.amount_matches && ai.recipient_matches && ai.date_looks_valid) {
+          verdict = {
+            passed: true,
+            needsAdminConfirm: true,
+            message: `✅ اجتاز فحص الذكاء الاصطناعي (${ai.reason || 'تطابق البيانات'}). تم وضعه «قيد المراجعة» بانتظار اعتماد المستلم/المسؤول.`
+          };
+        } else {
+          verdict = {
+            passed: false,
+            needsAdminConfirm: true,
+            message: `⚠️ غير مطابق بالكامل (${ai.reason || 'تحقق من المبلغ أو التاريخ أو المستلم'}). بقي «قيد المراجعة».`
+          };
+        }
+      } else {
+        if (looksLikeGameOrMeme) {
+          verdict = {
+            passed: false,
+            needsAdminConfirm: false,
+            message: '❌ تم رفض الصورة: يبدو أنها لقطة لعبة/محتوى غير مالي وليست وصل دفع.'
+          };
+        } else {
+          verdict = {
+            passed: false,
+            needsAdminConfirm: true,
+            message: '🔎 تم رفع الوصل ووضعه «قيد المراجعة» (لم يتم ربط مفتاح Gemini API للتحقق الآلي من المبلغ والتاريخ والمستلم، لذا لا يتحول إلى دفع تلقائياً).'
+          };
+        }
+      }
+    } catch (err) {
+      verdict = {
+        passed: false,
+        needsAdminConfirm: true,
+        message: `⚠️ تعذر إكمال الفحص الآلي (${err.message}). تم إبقاء الحالة «قيد المراجعة».`
+      };
+    }
+
+    member.receipt = currentReceiptDataUrl;
+    if (verdict.needsAdminConfirm) {
+      member.status = 'pending_review';
+      member.aiNote = verdict.message;
+      if (refCode) state.usedRefs.push(refCode.toLowerCase());
+      statusBox.innerHTML = `<div class="notice">${verdict.message}</div>`;
+    } else {
+      member.status = 'unpaid';
+      member.paidAt = null;
+      member.aiNote = verdict.message;
+      statusBox.innerHTML = `<div class="error-box">${verdict.message}</div>`;
+    }
+
+    currentReceiptFile = null;
+    currentReceiptDataUrl = null;
+    document.getElementById('receipt-file').value = '';
+    document.getElementById('receipt-ref').value = '';
+    document.getElementById('receipt-preview').style.display = 'none';
+    btn.disabled = false;
+
+    saveState();
+    renderAll();
+  }
+
+  function approveMemberPayment(memberId) {
+    if (!state.group) return;
+    const member = state.group.members.find(m => m.id === memberId);
+    if (!member || member.status !== 'pending_review') return;
+    member.status = 'paid';
+    member.paidAt = new Date().toLocaleString('ar');
+    member.aiNote = 'تم اعتماد الدفع بعد التحقق';
+    saveState();
+    renderAll();
+  }
+
+  function rejectMemberPayment(memberId) {
+    if (!state.group) return;
+    const member = state.group.members.find(m => m.id === memberId);
+    if (!member) return;
+    member.status = 'unpaid';
+    member.paidAt = null;
+    member.aiNote = 'تم رفض الوصل من قبل المسؤول/المستلم';
+    saveState();
+    renderAll();
+  }
+
+  function renderAll() {
+    document.body.classList.toggle('dark', Boolean(state.darkMode));
+
+    const authScreen = document.getElementById('auth-screen');
+    const appScreen = document.getElementById('app-screen');
+    const nav = document.getElementById('bottom-nav');
+
+    const authBanner = document.getElementById('auth-invite-banner');
+    if (pendingInviteCode && authBanner) {
+      document.getElementById('auth-invite-code').textContent = pendingInviteCode;
+      authBanner.style.display = 'block';
+    } else if (authBanner) {
+      authBanner.style.display = 'none';
+    }
+
+    if (!state.isLoggedIn || !state.user) {
+      authScreen.style.display = 'block';
+      appScreen.style.display = 'none';
+      nav.style.display = 'none';
+      return;
+    }
+
+    authScreen.style.display = 'none';
+    appScreen.style.display = 'block';
+    nav.style.display = 'flex';
+
+    const inviteInput = document.getElementById('invite-code-input');
+    if (inviteInput && pendingInviteCode && !inviteInput.value) {
+      inviteInput.value = pendingInviteCode;
+    }
+
+    document.getElementById('profile-name').value = state.user.username || '';
+    document.getElementById('gemini-api-key').value = state.geminiApiKey || '';
+    document.getElementById('settings-account-info').textContent =
+      `الحساب: ${state.user.contact || ''} | العمر: ${state.user.age || '-'} | الجنس: ${state.user.gender || '-'}`;
+    document.getElementById('trust-score-display').textContent = state.trustScore + '%';
+    document.getElementById('settings-trust-badge').textContent = state.trustScore + '%';
+
+    const isFrozen = state.trustScore < 50;
+    document.getElementById('freeze-notice').style.display = isFrozen ? 'block' : 'none';
+    document.getElementById('join-member-name').disabled = isFrozen;
+    document.getElementById('join-member-btn').disabled = isFrozen;
+    document.getElementById('invite-code-input').disabled = isFrozen;
+    document.getElementById('join-by-link-btn').disabled = isFrozen;
+
+    const noGroupCard = document.getElementById('no-group-card');
+    const groupDetailsCard = document.getElementById('group-details-card');
+    const selectEl = document.getElementById('receipt-member-select');
+    const listEl = document.getElementById('members-list');
+
+    if (!state.group) {
+      noGroupCard.style.display = 'block';
+      groupDetailsCard.style.display = 'none';
+      selectEl.innerHTML = '<option value="">لا يوجد أعضاء بعد</option>';
+      listEl.innerHTML = '<p class="muted">لا توجد مجموعة أو أعضاء مسجلون في هذا الحساب.</p>';
+    } else {
+      noGroupCard.style.display = 'none';
+      groupDetailsCard.style.display = 'block';
+
+      const g = state.group;
+      const paidCount = g.members.filter(m => m.status === 'paid').length;
+      const totalCount = g.members.length;
+      const allPaid = totalCount > 0 && paidCount === totalCount;
+
+      document.getElementById('group-title').textContent = `مجموعة (${g.code})`;
+      document.getElementById('invite-link-input').value = getInviteUrl();
+      document.getElementById('group-recipient').value = g.recipient || '';
+      document.getElementById('group-amount').value = g.amount;
+      document.getElementById('group-duration').value = g.duration;
+      document.getElementById('group-recipient').disabled = g.active;
+      document.getElementById('group-amount').disabled = g.active;
+      document.getElementById('group-duration').disabled = g.active;
+      document.getElementById('save-group-btn').disabled = g.active;
+      document.getElementById('lock-notice').style.display = g.active ? 'block' : 'none';
+
+      const badge = document.getElementById('cycle-badge');
+      badge.textContent = g.active ? 'الدورة نشطة (مقفلة)' : 'مغلقة (مفتوحة للتعديل)';
+      badge.className = 'badge ' + (g.active ? 'badge-active' : 'badge-done');
+
+      const closeBtn = document.getElementById('close-cycle-btn');
+      if (g.active) {
+        closeBtn.textContent = 'إغلاق الدورة المكتملة';
+        closeBtn.disabled = !allPaid;
+      } else {
+        closeBtn.textContent = 'بدء دورة جديدة';
+        closeBtn.disabled = totalCount === 0;
+      }
+
+      document.getElementById('cycle-progress-text').textContent =
+        `تأكيد الدفع: ${paidCount} من ${totalCount} أعضاء` + (allPaid ? ' — يمكنك الآن إغلاق الدورة.' : ' — لا يمكن إغلاق الدورة قبل تأكيد دفع الجميع.');
+
+      document.getElementById('group-summary').textContent =
+        `المبلغ: ${g.amount}$ | المدة: ${g.duration} | المستلم: ${g.recipient || 'غير محدد'}`;
+
+      selectEl.innerHTML = g.members.length
+        ? g.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('')
+        : '<option value="">لا يوجد أعضاء بعد</option>';
+
+      const sorted = [...g.members].sort((a, b) => a.joinedAt - b.joinedAt);
+      listEl.innerHTML = sorted.length ? sorted.map((m, idx) => {
+        let badgeClass = 'badge-late';
+        let badgeText = 'متأخر ⏳';
+        if (m.status === 'paid') { badgeClass = 'badge-paid'; badgeText = 'دفع ✅'; }
+        else if (m.status === 'pending_review') { badgeClass = 'badge-review'; badgeText = 'قيد المراجعة 🔎'; }
+
+        return `
+          <div class="list-item">
+            <div style="flex:1;">
+              <strong>#${idx + 1} ${m.name}</strong>
+              <div class="muted">تاريخ الدخول: ${new Date(m.joinedAt).toLocaleDateString('ar')}</div>
+              <div class="muted">${m.status === 'paid' && m.paidAt ? 'تاريخ الدفع: ' + m.paidAt : 'تاريخ الدفع: لم يُؤكد بعد'}</div>
+              <div class="muted">${m.aiNote || ''}</div>
+              ${m.receipt ? `<img src="${m.receipt}" class="receipt-thumb" alt="وصل ${m.name}" onclick="openImageModal(this.src)" />` : ''}
+              ${m.status === 'pending_review' ? `
+                <div class="btn-row" style="margin-top:6px;">
+                  <button class="btn-plus" style="margin:0; padding:6px 10px; font-size:0.8rem;" onclick="approveMemberPayment(${m.id})">اعتماد الدفع</button>
+                  <button class="btn-minus" style="margin:0; padding:6px 10px; font-size:0.8rem;" onclick="rejectMemberPayment(${m.id})">رفض الوصل</button>
+                </div>
+              ` : ''}
+            </div>
+            <span class="badge ${badgeClass}">${badgeText}</span>
+          </div>
+        `;
+      }).join('') : '<p class="muted">لا يوجد أعضاء في هذه المجموعة بعد.</p>';
+    }
+
+    const activeCurrency = CURRENCIES[state.currency] ? state.currency : 'DZD';
+    const currSelect = document.getElementById('tx-currency');
+    if (currSelect) currSelect.value = activeCurrency;
+    const amountLabel = document.getElementById('tx-amount-label');
+    if (amountLabel) amountLabel.textContent = `القيمة (${CURRENCIES[activeCurrency].label})`;
+
+    const net = state.transactions.reduce((acc, t) => {
+      const txCurrency = t.currency || 'USD';
+      const converted = convertAmount(t.amount, txCurrency, activeCurrency);
+      return t.type === 'plus' ? acc + converted : acc - converted;
+    }, 0);
+    document.getElementById('net-balance').textContent = formatMoney(net, activeCurrency);
+
+    const txEl = document.getElementById('tx-list');
+    if (state.transactions.length === 0) {
+      txEl.innerHTML = '<p class="muted">لا توجد معاملات بعد.</p>';
+    } else {
+      txEl.innerHTML = state.transactions.slice().reverse().map(t => {
+        const txCurrency = t.currency || 'USD';
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${t.title}</strong>
+              <div class="muted">${t.date}</div>
+            </div>
+            <span class="${t.type === 'plus' ? 'amount-plus' : 'amount-minus'}">
+              ${t.type === 'plus' ? '+' : '-'}${formatMoney(t.amount, txCurrency)}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('trust-log').innerHTML = state.trustLog.slice().reverse().map(l => `
+      <div class="list-item">
+        <div>
+          <strong>${l.reason}</strong>
+          <div class="muted">${l.date}</div>
+        </div>
+        <span class="${l.delta >= 0 ? 'amount-plus' : 'amount-minus'}">
+          ${l.delta > 0 ? '+' : ''}${l.delta}%
+        </span>
+      </div>
+    `).join('');
+  }
+
+  function saveGroupSettings() {
+    if (!state.group || state.group.active) return;
+    const amt = parseFloat(document.getElementById('group-amount').value);
+    if (amt > 0) state.group.amount = amt;
+    state.group.duration = document.getElementById('group-duration').value;
+    state.group.recipient = document.getElementById('group-recipient').value.trim();
+    saveState();
+    renderAll();
+  }
+
+  function closeCompletedCycle() {
+    if (!state.group) return;
+    if (state.group.active) {
+      const allPaid = state.group.members.length > 0 && state.group.members.every(m => m.status === 'paid');
+      if (!allPaid) return;
+      state.group.active = false;
+    } else {
+      state.group.active = true;
+      state.group.members.forEach(m => {
+        m.status = 'unpaid';
+        m.paidAt = null;
+        m.receipt = null;
+        m.aiNote = 'لم يُرفع وصل';
+      });
+    }
+    saveState();
+    renderAll();
+  }
+
+  function addTransaction(type) {
+    const title = document.getElementById('tx-title').value.trim();
+    const amount = parseFloat(document.getElementById('tx-amount').value);
+    const currency = (document.getElementById('tx-currency') && document.getElementById('tx-currency').value) || state.currency || 'DZD';
+    if (!title || isNaN(amount) || amount <= 0) return;
+    state.currency = currency;
+    state.transactions.push({ title, amount, currency, type, date: new Date().toLocaleString('ar') });
+    document.getElementById('tx-title').value = '';
+    document.getElementById('tx-amount').value = '';
+    saveState();
+    renderAll();
+  }
+
+  function changeTrust(delta, reason) {
+    state.trustScore = Math.max(0, Math.min(100, state.trustScore + delta));
+    state.trustLog.push({ reason, delta, date: new Date().toLocaleString('ar') });
+    saveState();
+    renderAll();
+  }
+
+  async function saveProfile() {
+    const name = document.getElementById('profile-name').value.trim();
+    if (name && state.user) {
+      state.user.username = name;
+      try {
+        if (window.supabaseClient) {
+          await window.supabaseClient.auth.updateUser({ data: { username: name } });
+        }
+      } catch (_) {}
+    }
+    saveState();
+    renderAll();
+  }
+
+  function saveApiKey() {
+    state.geminiApiKey = document.getElementById('gemini-api-key').value.trim();
+    saveState();
+    alert('تم حفظ المفتاح محلياً للتجربة.');
+  }
+
+  function toggleTheme() {
+    state.darkMode = !state.darkMode;
+    saveState();
+    renderAll();
+  }
+
+  if (window.supabaseClient && window.supabaseClient.auth) {
+    window.supabaseClient.auth.onAuthStateChange((event, session) => {
+      try {
+        if (event === 'PASSWORD_RECOVERY') {
+          document.getElementById('auth-screen').style.display = 'block';
+          document.getElementById('app-screen').style.display = 'none';
+          document.getElementById('login-form').style.display = 'none';
+          document.getElementById('register-form').style.display = 'none';
+          document.getElementById('forgot-password-box').style.display = 'block';
+          document.getElementById('forgot-step-email').style.display = 'none';
+          document.getElementById('forgot-step-otp').style.display = 'none';
+          document.getElementById('forgot-step-newpass').style.display = 'block';
+          recoveryOtpVerified = true;
+          return;
+        }
+        syncUserFromSession(session);
+      } finally {
+        renderAll();
+      }
+    });
+  }
+
+  (async function initAuth() {
+    try {
+      if (window.supabaseClient && window.supabaseClient.auth) {
+        const { data } = await window.supabaseClient.auth.getSession();
+        syncUserFromSession(data && data.session);
+      }
+    } catch (err) {
+      console.error('initAuth error:', err);
+    } finally {
+      renderAll();
+    }
+  })();
+</script>
+</body>
+</html>
